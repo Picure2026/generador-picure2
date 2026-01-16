@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Links para Encuestas - Equipo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        header h1 i {
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .instructions {
+            background: #e8f4fc;
+            padding: 25px;
+            margin: 25px;
+            border-radius: 15px;
+            border-left: 5px solid var(--success);
+        }
+        
+        .instructions h3 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .instruction-step {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .instruction-step i {
+            color: var(--primary);
+            font-size: 1.5rem;
+            min-width: 40px;
+        }
+        
+        .users-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 25px;
+        }
+        
+        .user-card {
+            background: var(--light);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            border: 3px solid;
+        }
+        
+        .user-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .user-card:nth-child(1) { border-color: #4361ee; }
+        .user-card:nth-child(2) { border-color: #4cc9f0; }
+        .user-card:nth-child(3) { border-color: #f72585; }
+        .user-card:nth-child(4) { border-color: #7209b7; }
+        
+        .user-header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .user-header h2 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .user-table th {
+            background: #e9ecef;
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .user-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .user-table tr:hover {
+            background: rgba(0,0,0,0.02);
+        }
+        
+        .rid-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .rid-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .link-cell {
+            max-width: 250px;
+        }
+        
+        .generated-link {
+            color: var(--primary);
+            text-decoration: none;
+            word-break: break-all;
+            display: inline-block;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        
+        .generated-link:hover {
+            text-decoration: underline;
+            color: var(--secondary);
+        }
+        
+        .copy-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 10px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .copy-btn:hover {
+            background: #3ab8d9;
+            transform: scale(1.05);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, var(--danger), #b5179e);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .status-show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .status-success {
+            background: linear-gradient(to right, #4cc9f0, #4895ef);
+        }
+        
+        .status-error {
+            background: linear-gradient(to right, #f72585, #b5179e);
+        }
+        
+        @media (max-width: 768px) {
+            .users-container {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-link"></i> Generador de Links para Encuestas</h1>
+            <p class="subtitle">Herramienta colaborativa para 4 usuarios • Los datos se guardan automáticamente en tu navegador</p>
+        </header>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Cómo usar esta herramienta:</h3>
+            <div class="instructions-grid">
+                <div class="instruction-step">
+                    <i class="fas fa-user"></i>
+                    <div><strong>Cada usuario tiene su sección</strong> - Sin conflictos</div>
+                </div>
+                <div class="instruction-step">
+                    <i class="fas fa-keyboard"></i>
+                    <div><strong>Ingresa el RID</strong> en el campo correspondiente</div>
+                </div>
+                <div class="instruction-step">
+                    <i class="fas fa-magic"></i>
+                    <div><strong>El link se genera automáticamente</strong> al escribir</div>
+                </div>
+                <div class="instruction-step">
+                    <i class="fas fa-copy"></i>
+                    <div><strong>Haz clic en "Copiar"</strong> para usar el link</div>
+                </div>
+                <div class="instruction-step">
+                    <i class="fas fa-save"></i>
+                    <div><strong>Los datos se guardan solos</strong> - No se pierden</div>
+                </div>
+                <div class="instruction-step">
+                    <i class="fas fa-lock"></i>
+                    <div><strong>100% privado</strong> - Todo queda en tu navegador</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="users-container" id="usersContainer">
+            <!-- Los usuarios se generan dinámicamente -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="saveAllData()">
+                <i class="fas fa-save"></i> Guardar Todos los Datos
+            </button>
+            <button class="btn btn-danger" onclick="clearAllData()">
+                <i class="fas fa-trash-alt"></i> Limpiar Todos Mis Datos
+            </button>
+        </div>
+        
+        <div class="footer">
+            <p><i class="fas fa-shield-alt"></i> Esta herramienta funciona completamente en tu navegador. No se envían datos a ningún servidor.</p>
+            <p>Diseñado para equipos colaborativos • Actualizado: Abril 2024</p>
+        </div>
+    </div>
+    
+    <div id="statusMessage" class="status-message"></div>
+
+    <script>
+        // ========== DATOS CONFIGURABLES ==========
+        const CONFIG = {
+            users: [
+                { id: 'user1', name: 'Usuario 1', color: '#4361ee', icon: 'fas fa-user' },
+                { id: 'user2', name: 'Usuario 2', color: '#4cc9f0', icon: 'fas fa-user' },
+                { id: 'user3', name: 'Usuario 3', color: '#f72585', icon: 'fas fa-user' },
+                { id: 'user4', name: 'Usuario 4', color: '#7209b7', icon: 'fas fa-user' }
+            ],
+            
+            hostnames: [
+                { hostname: "SURVEY.CMIX.COM", jumper: "https://notch.insights.supply/cb?token=1a6a73f4-dbc4-4ba2-c45b7cad69bd8&RID=" },
+                { hostname: "survey.sightx.io", jumper: "https://notch.insights.supply/cb?token=db7265e8-30d0-4f88-9ac0-536f19f5c04c&RID=" },
+                { hostname: "questionpro.com", jumper: "https://notch.insights.supply/cb?token=79d8cf51-2d83-407e-a81-af040e59d08&RID=" },
+                { hostname: "RUN.SHOPPERMX.COM", jumper: "https://notch.insights.supply/cb?token=0bad1a06-02d0-4e2d-98d1-eea620778db9&RID=" },
+                { hostname: "ROUTER.MARKETCONECOM", jumper: "https://notch.insights.supply/cb?token=d61aa02-f1cf-4ba0-9ea8-66175853de3a&RID=" },
+                { hostname: "www.net-research.com", jumper: "https://notch.insights.supply/cb?token=5eff400c-5a24-4766-94f7-cf2edce75a62&RID=" },
+                { hostname: "rama.services", jumper: "https://notch.insights.supply/cb?token=986852782-c29-4309-8734-dfcdf8ce9ac0&RID=" },
+                { hostname: "ext.reachcollective.com", jumper: "https://notch.insights.supply/cb?token=86340138-9590-4552-99ff-6d4eb93d92ba&RID=" },
+                { hostname: "srvyninja", jumper: "https://notch.insights.supply/cb?token=fdd74dcf-db9f-4615-a29e-c4bdda5052bc&RID=" },
+                { hostname: "app.cloudresearch.com", jumper: "https://notch.insights.supply/cb?token=b6f90209-47d4-4e66-ba4a-6df1d0428c3a&RID=" },
+                { hostname: "survey.alchemerc.com/s3/8359190/W17", jumper: "https://notch.insights.supply/cb?token=780da24b-dc43-4925-9fd6-6cd54d72ce05&RID=" },
+                { hostname: "ezio.link", jumper: "https://notch.insights.supply/cb?token=c154ee69-2375-4090-8a80-a85b8cac12b7&RID=" },
+                { hostname: "research.technomic.com", jumper: "https://notch.insights.supply/cb?token=f565d9d8-fa92-410c-a945-7a39d7811d4&RID=" },
+                { hostname: "sw2.decipherinc.com/survey/selfserve/1dea/251209", jumper: "https://notch.insights.supply/cb?token=6bc83a38-b1f0-434e-8487-a243b89331da&RID=" },
+                { hostname: "WWW.SURVEYS.COM/START.ASPX?", jumper: "https://notch.insights.supply/cb?token=8bddf5b8-2fa9-4556-b3b3-552069b4c08b&RID=" }
+            ]
+        };
+        // ========== FIN DATOS CONFIGURABLES ==========
+
+        // Sistema de almacenamiento
+        const STORAGE_PREFIX = 'linkGenerator_';
+        
+        // Mostrar mensaje de estado
+        function showMessage(text, type = 'success') {
+            const msg = document.getElementById('statusMessage');
+            msg.textContent = text;
+            msg.className = `status-message status-${type}`;
+            msg.classList.add('status-show');
+            
+            setTimeout(() => {
+                msg.classList.remove('status-show');
+            }, 3000);
+        }
+        
+        // Guardar datos de un usuario
+        function saveUserData(userId, index, value) {
+            const key = STORAGE_PREFIX + userId;
+            let data = JSON.parse(localStorage.getItem(key)) || {};
+            data[index] = value;
+            localStorage.setItem(key, JSON.stringify(data));
+            showMessage('Datos guardados automáticamente', 'success');
+        }
+        
+        // Cargar datos de un usuario
+        function loadUserData(userId) {
+            const key = STORAGE_PREFIX + userId;
+            return JSON.parse(localStorage.getItem(key)) || {};
+        }
+        
+        // Crear tarjeta de usuario
+        function createUserCard(user) {
+            const savedData = loadUserData(user.id);
+            
+            let rowsHTML = '';
+            CONFIG.hostnames.forEach((host, index) => {
+                const savedValue = savedData[index] || '';
+                rowsHTML += `
+                    <tr>
+                        <td><strong>${host.hostname}</strong></td>
+                        <td>
+                            <input type="text" 
+                                   class="rid-input" 
+                                   data-user="${user.id}"
+                                   data-index="${index}"
+                                   data-jumper="${host.jumper}"
+                                   placeholder="Ej: 69ifif-298931-978392"
+                                   value="${savedValue}">
+                        </td>
+                        <td class="link-cell">
+                            ${savedValue ? generateLinkHTML(host.jumper, savedValue, user.id, index) : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            return `
+                <div class="user-card">
+                    <div class="user-header" style="background: linear-gradient(to right, ${user.color}, ${user.color}99);">
+                        <h2><i class="${user.icon}"></i> ${user.name}</h2>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="user-table">
+                            <thead>
+                                <tr>
+                                    <th width="35%">HOSTNAME</th>
+                                    <th width="30%">RID (Ingresar)</th>
+                                    <th width="35%">LINK FINAL</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHTML}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Generar HTML del link
+        function generateLinkHTML(jumper, rid, userId, index) {
+            const fullLink = jumper + encodeURIComponent(rid);
+            const displayLink = fullLink.length > 40 ? fullLink.substring(0, 40) + '...' : fullLink;
+            
+            return `
+                <a href="${fullLink}" target="_blank" class="generated-link" title="${fullLink}">
+                    ${displayLink}
+                </a>
+                <button class="copy-btn" onclick="copyLink('${fullLink}', this)">
+                    <i class="fas fa-copy"></i> Copiar
+                </button>
+            `;
+        }
+        
+        // Copiar link al portapapeles
+        function copyLink(text, button) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+                button.style.background = '#2ecc71';
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.style.background = '';
+                }, 2000);
+                
+                showMessage('Link copiado al portapapeles', 'success');
+            }).catch(err => {
+                console.error('Error al copiar:', err);
+                showMessage('Error al copiar. Intenta manualmente.', 'error');
+            });
+        }
+        
+        // Actualizar link cuando se escribe
+        function updateLink(input) {
+            const userId = input.dataset.user;
+            const index = parseInt(input.dataset.index);
+            const jumper = input.dataset.jumper;
+            const rid = input.value.trim();
+            
+            // Obtener la celda del link
+            const row = input.closest('tr');
+            const linkCell = row.querySelector('.link-cell');
+            
+            if (rid) {
+                linkCell.innerHTML = generateLinkHTML(jumper, rid, userId, index);
+                saveUserData(userId, index, rid);
+            } else {
+                linkCell.innerHTML = '';
+                saveUserData(userId, index, '');
+            }
+        }
+        
+        // Guardar todos los datos
+        function saveAllData() {
+            CONFIG.users.forEach(user => {
+                const inputs = document.querySelectorAll(`[data-user="${user.id}"]`);
+                inputs.forEach(input => {
+                    if (input.value.trim()) {
+                        saveUserData(user.id, parseInt(input.dataset.index), input.value.trim());
+                    }
+                });
+            });
+            showMessage('¡Todos los datos han sido guardados!', 'success');
+        }
+        
+        // Limpiar todos los datos
+        function clearAllData() {
+            if (confirm('¿Estás seguro de que quieres borrar TODOS tus datos? Esto no se puede deshacer.')) {
+                CONFIG.users.forEach(user => {
+                    localStorage.removeItem(STORAGE_PREFIX + user.id);
+                });
+                
+                // Limpiar inputs
+                document.querySelectorAll('.rid-input').forEach(input => {
+                    input.value = '';
+                    updateLink(input);
+                });
+                
+                showMessage('Todos los datos han sido eliminados', 'success');
+            }
+        }
+        
+        // Inicializar la aplicación
+        function initApp() {
+            // Crear tarjetas de usuario
+            const container = document.getElementById('usersContainer');
+            CONFIG.users.forEach(user => {
+                container.innerHTML += createUserCard(user);
+            });
+            
+            // Agregar eventos a los inputs
+            setTimeout(() => {
+                document.querySelectorAll('.rid-input').forEach(input => {
+                    input.addEventListener('input', function() {
+                        updateLink(this);
+                    });
+                });
+            }, 100);
+            
+            // Mostrar mensaje de bienvenida
+            setTimeout(() => {
+                showMessage('¡Bienvenido! Los datos se guardan automáticamente en tu navegador.', 'success');
+            }, 500);
+            
+            // Auto-guardar cada 30 segundos
+            setInterval(saveAllData, 30000);
+        }
+        
+        // Iniciar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        // Función para exportar datos (opcional)
+        function exportData() {
+            let csv = 'Hostname,';
+            CONFIG.users.forEach(user => {
+                csv += `${user.name}_RID,${user.name}_Link,`;
+            });
+            csv += '\n';
+            
+            CONFIG.hostnames.forEach((host, index) => {
+                csv += `"${host.hostname}",`;
+                
+                CONFIG.users.forEach(user => {
+                    const data = loadUserData(user.id);
+                    const rid = data[index] || '';
+                    csv += `"${rid}","${rid ? host.jumper + rid : ''}",`;
+                });
+                
+                csv += '\n';
+            });
+            
+            // Crear y descargar archivo
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `links_encuestas_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showMessage('Datos exportados como CSV', 'success');
+        }
+    </script>
+</body>
+</html>
